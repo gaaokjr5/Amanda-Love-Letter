@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>A Love Letter For You ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffb6c1 0%, #ff69b4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Letticia', 'Great Vibes', 'Segoe UI', 'Quicksand', cursive, sans-serif;
+            padding: 1rem;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+        /* Main container centers everything */
+        
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 100vh;
+        }
+        /* Envelope area with picture above */
+        
+        .envelope-area {
+            text-align: center;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .envelope-area:hover {
+            transform: scale(1.01);
+        }
+        /* Her picture frame - sits on top of envelope */
+        
+        .her-photo-frame {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fff0f5, #ffe4ec);
+            padding: 5px;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2), 0 0 0 3px #ff99bb;
+            margin-bottom: -20px;
+            z-index: 10;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .her-photo-frame:hover {
+            transform: translateY(-5px);
+        }
+        
+        .her-photo {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #ffd9e6;
+            background-color: #ffeef4;
+            display: block;
+        }
+        /* Small heart decoration around photo */
+        
+        .photo-heart-deco {
+            position: absolute;
+            bottom: -5px;
+            right: -8px;
+            font-size: 28px;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.2));
+            pointer-events: none;
+            z-index: 11;
+        }
+        
+        .envelope {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background-color: #ffeff5;
+            border-radius: 12px 12px 8px 8px;
+            box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.2), 0 8px 12px rgba(0, 0, 0, 0.1);
+            margin: 0 auto;
+            margin-top: 5px;
+        }
+        
+        .envelope .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            border-radius: 12px 12px 0 0;
+            transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            transform-origin: top;
+            background-color: #ffd9e6;
+            clip-path: polygon(0 0, 100% 0, 50% 60%);
+            box-shadow: inset 0 2px 5px rgba(255, 105, 180, 0.2);
+        }
+        
+        .envelope .heart-icon {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 38px;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+            z-index: 2;
+            pointer-events: none;
+            color: #ff3b6f;
+        }
+        
+        .envelope::after {
+            content: "💌";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        .click-hint {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            background: rgba(255, 240, 245, 0.85);
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 40px;
+            color: #c2185b;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            font-family: 'Letticia', 'Great Vibes', cursive;
+        }
+        /* ========== SCROLLING LETTER PANEL ========== */
+        
+        .letter-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 215, 225, 0.96);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.2s, opacity 0.4s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: block;
+            padding: 2rem 1rem;
+        }
+        
+        .letter-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .letter-panel::-webkit-scrollbar-track {
+            background: #ffd0df;
+            border-radius: 10px;
+        }
+        
+        .letter-panel::-webkit-scrollbar-thumb {
+            background: #ff6b9d;
+            border-radius: 10px;
+        }
+        
+        .letter-card {
+            max-width: 620px;
+            width: 90%;
+            margin: 0 auto;
+            background: #fffef7;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255, 200, 220, 0.2) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            border-radius: 42px 36px 42px 36px;
+            box-shadow: 0 35px 45px -20px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 105, 180, 0.3);
+            padding: 2rem 2rem 2rem 2rem;
+            position: relative;
+            border: 1px solid #ff99bb;
+            font-family: 'Letticia', 'Great Vibes', 'Quicksand', cursive;
+            transform: scale(0.96);
+            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+        }
+        
+        .letter-panel.open .letter-card {
+            transform: scale(1);
+        }
+        
+        .close-letter {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            background: #ffb7c5;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #a11d4a;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            font-family: system-ui, sans-serif;
+        }
+        
+        .close-letter:hover {
+            background: #ff8cae;
+            transform: rotate(90deg);
+            color: white;
+        }
+        
+        .letter-content {
+            margin-top: 0.5rem;
+        }
+        
+        .greeting {
+            font-size: 2.4rem;
+            font-weight: 600;
+            color: #d43f6b;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-left: 5px solid #ff7795;
+            padding-left: 18px;
+            font-family: 'Letticia', 'Great Vibes', cursive;
+            letter-spacing: 1px;
+        }
+        
+        .message-text {
+            font-size: 1.28rem;
+            line-height: 1.65;
+            color: #4a2c36;
+            margin: 1.2rem 0;
+            font-weight: 500;
+            font-family: 'Letticia', 'Great Vibes', 'Quicksand', cursive;
+        }
+        
+        .big-love {
+            font-size: 1.8rem;
+            margin: 25px 0 15px;
+            text-align: center;
+            color: #ff2e63;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-family: 'Letticia', 'Great Vibes', cursive;
+        }
+        
+        .signature {
+            text-align: right;
+            margin-top: 1.8rem;
+            font-size: 1.5rem;
+            font-style: italic;
+            color: #b13e60;
+            border-top: 1px dashed #ffb7c5;
+            padding-top: 1rem;
+            font-family: 'Letticia', 'Great Vibes', cursive;
+        }
+        
+        .heart-deco {
+            font-size: 1.6rem;
+            text-align: center;
+            margin: 10px 0 5px;
+        }
+        
+        @media (max-width: 550px) {
+            .envelope {
+                width: 240px;
+                height: 155px;
+            }
+            .her-photo-frame {
+                width: 100px;
+                height: 100px;
+            }
+            .photo-heart-deco {
+                font-size: 22px;
+                right: -5px;
+                bottom: -3px;
+            }
+            .greeting {
+                font-size: 1.8rem;
+            }
+            .message-text {
+                font-size: 1.1rem;
+                line-height: 1.55;
+            }
+            .letter-card {
+                padding: 1.6rem;
+                width: 92%;
+            }
+            .click-hint {
+                font-size: 1rem;
+            }
+            .big-love {
+                font-size: 1.4rem;
+            }
+            .signature {
+                font-size: 1.3rem;
+            }
+            .letter-panel {
+                padding: 1rem 0.8rem;
+            }
+        }
+        
+        .floating-hearts {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .heart-float {
+            position: absolute;
+            animation: floatUp 6s linear forwards;
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(20deg);
+                opacity: 0;
+            }
+        }
+        
+        body.no-scroll {
+            overflow: hidden;
+        }
+        /* small instruction for user */
+        
+        .image-tip {
+            font-size: 0.7rem;
+            margin-top: 6px;
+            color: #fff0f5;
+            background: rgba(0, 0, 0, 0.2);
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="envelope-area" id="envelopeTrigger">
+            <!-- HER PICTURE ON TOP OF ENVELOPE -->
+            <div class="her-photo-frame" id="photoFrame">
+                <img class="her-photo" id="girlfriendPhoto" src="Amanda.jpg" alt="My Love">
+                <div class="photo-heart-deco">💖</div>
+            </div>
+
+            <div class="envelope" id="envelopeGraphic">
+                <div class="flap" id="envelopeFlap"></div>
+                <div class="heart-icon">❤️</div>
+            </div>
+            <div class="click-hint">
+                ✨ click the envelope to open ✨
+            </div>
+            <div class="image-tip">
+                ⭐ Tip: Replace the photo with hers!
+            </div>
+        </div>
+    </div>
+
+    <!-- Letter popup overlay -->
+    <div class="letter-panel" id="letterOverlay">
+        <div class="letter-card">
+            <button class="close-letter" id="closeLetterBtn">✕</button>
+            <div class="letter-content">
+                <div class="greeting">
+                    🌸 My Dearest Amanda (Ife Mi) 🌸
+                </div>
+                <div class="message-text">
+                    From the moment you came into my life, everything became softer, brighter, and more magical. Every little giggle, every late-night talk, every glance they all remind me how incredibly lucky I am.
+                    <br><br> I love you more than words can ever wrap around. Your smile is my sunshine, your laugh is my favorite melody. Having you by my side makes every single day feel like a beautiful dream and I never want to wake up.
+                    <br><br> I'm so deeply grateful for you. For how you care, how you understand, how you make even ordinary moments feel extraordinary. You've filled my heart with a love I didn't know existed.
+                    <br><br>
+                    <span style="background: #ffe2ec; padding: 4px 8px; border-radius: 30px; font-family: 'Letticia', 'Great Vibes', cursive;">❤️ I promise you this:</span> I will do anything <strong>anything</strong> to keep you happy, to make you smile,
+                    to see the sparkle in your eyes. You deserve the entire universe, and I'll spend forever trying to give it to you.
+                    <br><br> Every morning I wake up grateful that you're in my life. Every night I fall asleep thinking about your beautiful face. You are my greatest treasure, my safe place, my home.
+                    <br><br> Thank you for being you for your patience, your warmth, your endless love. I promise to cherish you, support you, and love you more with each passing day. You make me want to be the best version of myself.
+                    <br><br> You are my heart's greatest adventure, and I can't wait to spend every tomorrow making you feel as loved as you make me feel. 💗
+                </div>
+                <div class="big-love">
+                    💗 I LOVE YOU SO MUCH 💗
+                </div>
+                <div class="heart-deco">
+                    🌹✨🌹✨🌹
+                </div>
+                <div class="signature">
+                    Always yours,<br>George Adebayo Kuyinu <br> With all my heart and soul 💕
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const envelopeArea = document.getElementById('envelopeTrigger');
+            const envelopeFlap = document.getElementById('envelopeFlap');
+            const letterOverlay = document.getElementById('letterOverlay');
+            const closeBtn = document.getElementById('closeLetterBtn');
+            let isAnimating = false;
+
+            function openLoveLetter() {
+                if (isAnimating) return;
+                isAnimating = true;
+
+                if (envelopeFlap) {
+                    envelopeFlap.style.transform = "rotateX(180deg)";
+                    envelopeFlap.style.transition = "transform 0.5s ease-in-out";
+                }
+
+                setTimeout(() => {
+                    letterOverlay.style.visibility = "visible";
+                    letterOverlay.style.opacity = "1";
+                    letterOverlay.classList.add('open');
+                    document.body.classList.add('no-scroll');
+                    isAnimating = false;
+                }, 450);
+            }
+
+            function closeLetter() {
+                if (isAnimating) return;
+                isAnimating = true;
+
+                letterOverlay.style.visibility = "hidden";
+                letterOverlay.style.opacity = "0";
+                letterOverlay.classList.remove('open');
+                document.body.classList.remove('no-scroll');
+
+                if (envelopeFlap) {
+                    envelopeFlap.style.transform = "rotateX(0deg)";
+                    envelopeFlap.style.transition = "transform 0.4s ease-out";
+                }
+
+                setTimeout(() => {
+                    isAnimating = false;
+                }, 400);
+            }
+
+            envelopeArea.addEventListener('click', (e) => {
+                // Prevent opening if clicking on photo? Actually envelope area includes photo but its fine
+                // We want to open letter when clicking envelope or area around
+                if (letterOverlay.style.visibility === 'visible' && letterOverlay.style.opacity === '1') {
+                    return;
+                }
+                openLoveLetter();
+            });
+
+            closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeLetter();
+            });
+
+            letterOverlay.addEventListener('click', (e) => {
+                if (e.target === letterOverlay) {
+                    closeLetter();
+                }
+            });
+
+            window.addEventListener('load', () => {
+                if (envelopeFlap) {
+                    envelopeFlap.style.transform = "rotateX(0deg)";
+                }
+                startFloatingHearts();
+
+                // Optional: if you want to allow user to upload their own photo, but we give instructions
+                // Add a little helper: if they click on photo give info (just for fun)
+                const photoImg = document.getElementById('girlfriendPhoto');
+                if (photoImg) {
+                    photoImg.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        alert('💖 To add her real photo: replace the image link in the code (src="...") with her image URL or local file path. You can also convert her photo to base64! 💖');
+                    });
+                }
+            });
+
+            function startFloatingHearts() {
+                const container = document.createElement('div');
+                container.className = 'floating-hearts';
+                document.body.appendChild(container);
+
+                setInterval(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-float';
+                    const heartsList = ['❤️', '💖', '💗', '🌸', '🌷', '💕', '💞', '💓', '🌸', '✨', '🌹', '💘'];
+                    heart.innerText = heartsList[Math.floor(Math.random() * heartsList.length)];
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.fontSize = (Math.random() * 18 + 14) + 'px';
+                    heart.style.animationDuration = (Math.random() * 5 + 4) + 's';
+                    heart.style.animationDelay = Math.random() * 2 + 's';
+                    heart.style.position = 'absolute';
+                    heart.style.bottom = '-20px';
+                    heart.style.pointerEvents = 'none';
+                    container.appendChild(heart);
+
+                    setTimeout(() => {
+                        if (heart && heart.remove) heart.remove();
+                    }, 7000);
+                }, 800);
+            }
+
+            const envelopeDiv = document.getElementById('envelopeGraphic');
+            if (envelopeDiv) {
+                envelopeDiv.addEventListener('mouseenter', () => {
+                    const burst = document.createElement('div');
+                    burst.style.position = 'absolute';
+                    burst.style.pointerEvents = 'none';
+                    burst.style.bottom = '20px';
+                    burst.style.left = '50%';
+                    burst.style.transform = 'translateX(-50%)';
+                    burst.style.fontSize = '18px';
+                    burst.style.whiteSpace = 'nowrap';
+                    burst.innerText = '💖 💕 💘';
+                    burst.style.opacity = '0.8';
+                    burst.style.transition = 'opacity 0.5s';
+                    envelopeDiv.style.position = 'relative';
+                    envelopeDiv.appendChild(burst);
+                    setTimeout(() => {
+                        if (burst && burst.remove) burst.remove();
+                    }, 800);
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>
